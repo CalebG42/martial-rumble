@@ -156,6 +156,7 @@ h1{font-size:34px}h2{font-size:22px}
 .spd{position:absolute;inset:-25%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff 0 .9deg,transparent .9deg 5.5deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 26%,#000 72%);mask-image:radial-gradient(circle at 50% 50%,transparent 26%,#000 72%);opacity:0;pointer-events:none}
 .gl{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ffd86a 0,#ffb30055 25%,transparent 55%);opacity:0;mix-blend-mode:screen;pointer-events:none}
 .bolt{position:absolute;left:44%;width:12%;top:0;bottom:0;pointer-events:none}.bolt svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #fff)}
+#dvbadge{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:4px;z-index:25;background:#ffd84d;color:#1a1200;font:900 10px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;letter-spacing:.08em}
 </style></head></head><body>
 <canvas id="c"></canvas>
 <div id="ctl" class="h"><div id="hint"></div><div id="zone"><div id="base"><div id="knob"></div></div></div>
@@ -170,10 +171,11 @@ h1{font-size:34px}h2{font-size:22px}
 <div id="lob" class="h"><div class="k">ROOM CODE</div><div id="lc"></div><div id="ls"></div>
  <div class="row"><button class="ghost" id="sh">Share code</button><button class="ghost go" id="st">Start match</button></div><div class="k" id="wt">WAITING FOR HOST</div></div>
 <button id="dvt" class="ghost h">Dev</button>
-<div id="dvg" class="h"><div id="dvi"></div><div class="row"><button class="ghost" data-d="self">My hero &#9656;</button><button class="ghost" data-d="slot">Slot: 2</button><button class="ghost" data-d="opp">Slot hero &#9656;</button></div><div class="row"><button class="ghost" data-d="heal">Heal</button><button class="ghost" data-d="rs">Restart</button><button class="ghost" data-d="dm">Dummy</button><button class="ghost" data-d="x">Close</button></div></div>
+<div id="dvg" class="h"><div id="dvi"></div><div class="row"><button class="ghost" data-d="self">My hero &#9656;</button><button class="ghost" data-d="slot">Slot: 2</button><button class="ghost" data-d="opp">Slot hero &#9656;</button></div><div class="row"><button class="ghost" data-d="heal">Heal</button><button class="ghost" data-d="rs">Restart</button><button class="ghost" data-d="dm">Dummy</button><button class="ghost" data-d="x">Close</button></div><div class="row"><button class="ghost" data-d="cd">Reset cooldowns</button><button class="ghost" data-d="god">God: off</button></div></div>
 <div id="res" class="h"><h2 id="rt"></h2><p class="sub" id="rm"></p><p class="sub" id="rst"></p><div class="pan" id="rb"></div><div class="row"><button class="ghost go" id="rr">Rematch</button><button class="ghost" id="rl">Leave</button></div><p class="sub h" id="rw">Waiting for the host to start a rematch</p></div>
 <div id="lost" class="h"><div class="pan"><b>Connection lost</b><span class="sub" id="lostn">Reconnecting...</span><button class="ghost" id="lostl">Leave match</button></div></div>
 <div id="trp" class="h"><div id="tri"></div><div class="row"><button class="ghost" data-t="dm">Dummy</button><button class="ghost" data-t="hero">Dummy hero</button><button class="ghost" data-t="heal">Heal</button><button class="ghost" data-t="rs">Reset</button><button class="ghost" data-t="cd">Cooldowns</button></div></div>
+<div id="dvbadge" class="h">DEV</div>
 <div id="toast" class="h"></div>
 <div id="intro" class="h"><div id="iStage"></div><div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div><div id="iFx"></div>
  <div id="iSub"><i>EMPEROR GENZO</i><span id="iSubT"></span></div><div id="iFlash"></div>
@@ -225,7 +227,8 @@ LOOK.genzo={skin:'#efd6bb',hair:'#efefef',st:'crown',sz:1.12};
 LOOK.meso={skin:'#e8c8a0',hair:'#101018',st:'hood'};LOOK.abf={skin:'#9aa5b1',hair:'#4b5563',st:'robot',sz:1.08};LOOK.xion={skin:'#e9c9a3',hair:'#16a34a',st:'spiky',hb:1};
 Object.assign(LOOK,{kyo:LOOK.ken,box:LOOK.bob,tai:LOOK.susie,mt:LOOK.tom,shl:LOOK.genzo,nin:LOOK.meso,rob:LOOK.abf,reg:LOOK.xion});for(const k in LOOK)Object.assign(S[k],LOOK[k]);
 const SS=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch{}};
-let DT=SS('rdt')||'',DEV=!!DT,dk=DEV?(SS('rdk')||''):'';
+const dtOk=t=>!!t&&+(String(t).split('.')[1]||0)>Date.now();
+let DT=dtOk(LS('rdt'))?LS('rdt'):'',DEV=!!DT,dk=DEV?(SS('rdk')||''):'',DNAME=DEV?(LS('rdn')||''):'';
 const cur=()=>DEV&&dk&&S[dk]?dk:ck;
 pick=0;$('nm').value=LS('rmn')||'';
 const SOON=['Beta Z'],CHARS=['ken','bob','susie','tom','guyou','tanya','rugof','genzo','meso','abf','xion'],COST={tom:150,guyou:300,tanya:300,rugof:400,genzo:900,meso:500,xion:600,abf:700};
@@ -864,13 +867,13 @@ function resUI(){const o=!!snap&&snap.p==='over';$('res').classList.toggle('h',!
 $('rr').onclick=()=>{if(mode==='off')sim.start();else cmd('start')};
 $('rl').onclick=()=>leave();
 /* ---- developer hero test mode (server needs DEV_KEY) ---- */
-function devUI(){$('dvb').classList.toggle('h',!DEV);$('dvt').classList.toggle('h',!DEV||mode==='menu');if(!DEV)$('dvg').classList.add('h');cards()}
-function devOff(){DT='';DEV=false;dk='';SS('rdt','');SS('rdk','');devUI()}
+function devUI(){$('dvb').classList.toggle('h',!DEV);$('dvbadge').classList.toggle('h',!DEV);$('dvbadge').textContent='DEV'+(DNAME?' \u00b7 '+DNAME:'');$('dvt').classList.toggle('h',!DEV||mode==='menu');if(!DEV)$('dvg').classList.add('h');cards()}
+function devOff(){DT='';DEV=false;dk='';DNAME='';LS('rdt','');LS('rdn','');SS('rdk','');devUI()}
 let tapN=0,tapT=0,TS=1;
 document.querySelector('#home h1').onclick=()=>{const n=performance.now();tapN=n-tapT<3000?tapN+1:1;tapT=n;if(tapN>=7){tapN=0;$('dst').textContent=DEV?'Developer mode is ON':'Enter the developer key';show('devp')}};
 $('dvv').onclick=async()=>{const k=$('dkey').value;if(!k)return;$('dst').textContent='Checking...';
  try{const r=await fetch((window.RUMBLE_SERVER||'').replace(/\/$/,'')+'/dev/verify',{method:'POST',headers:{'Content-Type':'text/plain'},body:k});
-  if(r.status===200){const j=await r.json();DT=j.t;DEV=true;SS('rdt',DT);$('dkey').value='';$('dst').textContent='Developer mode is ON. Open Characters to pick any hero.';devUI()}
+  if(r.status===200){const j=await r.json();DT=j.t;DEV=true;DNAME=j.n||'';LS('rdt',DT);LS('rdn',DNAME);$('dkey').value='';$('dst').textContent='Developer mode is ON. Open Characters to pick any hero.';devUI()}
   else $('dst').textContent=r.status===404?'Developer mode is disabled on this server':r.status===429?'Too many tries. Wait a minute.':'Wrong key'}
  catch{$('dst').textContent='Could not reach the server'}};
 document.querySelectorAll('.dvx').forEach(b=>b.onclick=()=>{devOff();$('dst').textContent='Developer mode is OFF'});
@@ -878,6 +881,8 @@ $('dvt').onclick=()=>$('dvg').classList.toggle('h');
 const HL=['ken','bob','susie','tom','guyou','tanya','rugof','genzo','meso','abf','xion'],nxt=k=>HL[(HL.indexOf(k)+1)%HL.length];
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=b.dataset.d,off=mode==='off';if(!DEV||!snap)return;
  if(a==='x')return $('dvg').classList.add('h');
+ if(a==='cd'){if(off)sim.resetCd();else send({t:'dcd'});toast('Cooldowns reset');return}
+ if(a==='god'){if(me<0)return;if(off)sim.god[me]^=1;else send({t:'dgod'});return}
  if(a==='slot'){TS=TS%3+1;b.textContent='Slot: '+(TS+1);return}
  if(a==='self'){if(me<0)return;const k=nxt(snap.f[me].k);dk=k;SS('rdk',k);if(off){sim.setChar(me,k);sim.start()}else send({t:'dself',ch:k});toast('Your hero: '+S[k].n+(off?'':' (next round)'));cards();return}
  if(a==='opp'){const k=nxt(snap.f[TS].k);if(off){sim.setChar(TS,k);sim.start()}else cmd('dchar',{slot:TS,ch:k});toast('Slot '+(TS+1)+': '+S[k].n+(off?'':' (next round, host only)'));return}
@@ -885,6 +890,7 @@ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=b.datase
  if(a==='rs'){if(off)sim.start();else cmd('start');return}
  if(a==='dm'){if(off)sim.dummy[TS]=sim.dummy[TS]?0:1;else cmd('ddummy',{slot:TS});toast('Dummy toggled for slot '+(TS+1))}});
 setInterval(()=>{if(!DEV||$('dvg').classList.contains('h')||!snap)return;const i=me>=0?me:0,f=snap.f[i],o=snap.f[TS];if(!f||!o)return;const s=S[f.k],a=f.at;
- $('dvi').textContent=s.n+' ('+s.b+')  slot '+(i+1)+'\nHP '+f.hp+'/'+f.mx+'  speed '+s.sp+'  dmg x'+(s.dm||1).toFixed(2)+'  room x'+snap.dm+'\nmove: '+(a?a.d+' '+(+a.t).toFixed(2):'idle')+'  guard: '+(f.g>=0?'on':'off')+'  dash-safe: '+(f.iv?'yes':'no')+'\nspecial: '+(s.ab?s.ab.n+'  cd '+f.sc+'/'+s.ab.cd+'s':'none')+'\nopp slot '+(TS+1)+': '+S[o.k].n+(snap.dz&&snap.dz[TS]?' (dummy)':'')+'  '+(mode==='on'?'room '+code:'offline')},200);
+ $('dvi').textContent=s.n+' ('+s.b+')  slot '+(i+1)+'\nHP '+f.hp+'/'+f.mx+'  speed '+s.sp+'  dmg x'+(s.dm||1).toFixed(2)+'  room x'+snap.dm+'\nmove: '+(a?a.d+' '+(+a.t).toFixed(2):'idle')+'  guard: '+(f.g>=0?'on':'off')+'  dash-safe: '+(f.iv?'yes':'no')+'\nspecial: '+(s.ab?s.ab.n+'  cd '+f.sc+'/'+s.ab.cd+'s':'none')+'\nopp slot '+(TS+1)+': '+S[o.k].n+(snap.dz&&snap.dz[TS]?' (dummy)':'')+'  '+(mode==='on'?'room '+code:'offline');const gb=document.querySelector('[data-d=god]');if(gb)gb.textContent='God: '+(snap.gd&&snap.gd[me>=0?me:0]?'on':'off')},200);
+if(DEV)devUI();
 </script>
 </body></html>

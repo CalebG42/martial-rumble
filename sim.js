@@ -68,7 +68,7 @@ const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return
 const r1=v=>Math.round(v*10)/10;
 
 function createSim(){
- const sim={F:[],ev:[],ph:'lobby',pt:0,msg:'',rd:0,aiFill:true,dmgM:1,paused:false,hs:0,wins:[0,0,0,0],names:['','','',''],human:[0,0,0,0],chars:DEF.slice(),dummy:[0,0,0,0],away:[0,0,0,0],arena:'dojo',obs:ARENAS.dojo.obs,nextAr:null,mode:'ffa',team:[0,0,1,1],tw:[0,0],nextMd:null,fastCd:false,clock:0,pj:[],hz:[],zt:4,vt:3,wn:{s:0,t:7,dx:0,dy:0},rr:R,stats:[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0})),dev:false,target:3,maxRd:7,rt:60,ft:0};
+ const sim={F:[],ev:[],ph:'lobby',pt:0,msg:'',rd:0,aiFill:true,dmgM:1,paused:false,hs:0,wins:[0,0,0,0],names:['','','',''],human:[0,0,0,0],chars:DEF.slice(),dummy:[0,0,0,0],away:[0,0,0,0],arena:'dojo',obs:ARENAS.dojo.obs,nextAr:null,mode:'ffa',team:[0,0,1,1],tw:[0,0],nextMd:null,fastCd:false,clock:0,god:[0,0,0,0],pj:[],hz:[],zt:4,vt:3,wn:{s:0,t:7,dx:0,dy:0},rr:R,stats:[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0})),dev:false,target:3,maxRd:7,rt:60,ft:0};
  const E=o=>sim.ev.push(o);
  const nm=i=>sim.human[i]||sim.away[i]?sim.names[i]:(sim.dummy[i]?'Dummy':'CPU');
  function foe(a,b){return a!==b&&!(sim.mode==='team'&&sim.team[a.i]===sim.team[b.i])}   // teammates are never targets and never take damage
@@ -99,6 +99,7 @@ function createSim(){
   if(top>=sim.target||sim.rd>=sim.maxRd){const ch=top>0&&sim.wins.filter(x=>x===top).length===1?sim.wins.indexOf(top):-1;
    sim.ph='over';sim.pt=0;sim.msg=ch>=0?nm(ch)+' wins the match!':'Match drawn'}}
  function hurt(a,v,dmg,kb,stun,slow,blk){
+  if(sim.god[v.i])return;
   {const hv=a.atk&&a.atk.d===a.s.H;E({e:'sx',k:blk?'block':(a.s.b==='kyo'||(a.s.b==='mt'&&!hv)?'kick':'punch'),h:(hv||dmg>16)?1:0,c:a.cc|0})}
   dmg*=sim.dmgM;if(v.buff>0&&v.bf==='iron'){dmg*=.4;kb*=.2;stun=0;slow=0}else if(v.buff>0&&v.bf==='aura'&&dmg<14){stun=0;kb*=.4}
   {const rd=Math.min(Math.max(v.hp,0),dmg),A=sim.stats[a.i],V=sim.stats[v.i];if(A){A.d+=rd;A.h++}if(V)V.t+=rd}
@@ -176,12 +177,12 @@ function createSim(){
  function resetHz(){sim.pj=[];sim.hz=[];sim.zt=4;sim.vt=3;sim.wn={s:0,t:7,dx:0,dy:0};sim.rr=R}
  function koEnv(f,txt){f.hp=0;f.ko=true;f.atk=null;f.sa=null;f.clinch=null;const l=f.lh;if(l&&sim.clock-l.t<3&&sim.stats[l.by])sim.stats[l.by].k++;
   E({e:'t',x:f.x,y:f.y-34,s:txt,c:'#ff5a4d'});E({e:'sh',v:14});sim.hs=.12;check()}
- function envHit(f,dmg,stun,kx,ky){if(f.ko||f.off)return;const V=sim.stats[f.i];if(V)V.t+=Math.min(f.hp,dmg);f.hp-=dmg;f.stun=Math.max(f.stun,stun);f.atk=null;f.sa=null;f.clinch=null;f.vx+=kx;f.vy+=ky;f.cc=0;f.ccT=0;f.cT=0;f.cs=0;
+ function envHit(f,dmg,stun,kx,ky){if(f.ko||f.off||sim.god[f.i])return;const V=sim.stats[f.i];if(V)V.t+=Math.min(f.hp,dmg);f.hp-=dmg;f.stun=Math.max(f.stun,stun);f.atk=null;f.sa=null;f.clinch=null;f.vx+=kx;f.vy+=ky;f.cc=0;f.ccT=0;f.cT=0;f.cs=0;
   E({e:'t',x:f.x,y:f.y-18,s:Math.round(dmg),c:'#fde047'});E({e:'sh',v:dmg/3});if(f.hp<=0)koEnv(f,'KO!')}
  function fall(f){f.fell=1;E({e:'sx',k:'fall'});E({e:'fall',x:f.x,y:f.y,i:f.i});koEnv(f,'Ring out!')}
  // the edge: normally a wall. On a cliff arena a fighter who is being knocked back (or flying) past the rim falls off; walking never does.
  function edge(f){const H=ARENAS[sim.arena].hz||{},d=Math.hypot(f.x,f.y);if(f.fell)return;
-  if(H.cliff&&!f.ko&&(f.stun>0||f.dashT>0||f.sa||Math.hypot(f.vx,f.vy)>140)){if(d>R+14){fall(f);return}const lim=R+40;if(d>lim){f.x*=lim/d;f.y*=lim/d}return}
+  if(H.cliff&&!f.ko&&(f.stun>0||f.dashT>0||f.sa||Math.hypot(f.vx,f.vy)>140)){if(d>R+14&&!sim.god[f.i]){fall(f);return}const lim=R+40;if(d>lim){f.x*=lim/d;f.y*=lim/d}return}
   const rim=Math.min(R-16,sim.rr-16);if(d>rim){f.x*=rim/d;f.y*=rim/d}}
  function hazards(dt){const H=ARENAS[sim.arena].hz||{};
   if(H.shrink)sim.rr=R-65*Math.max(0,Math.min(1,(sim.ft-40)/20));        // sudden death: after 40s the ring closes in
@@ -258,6 +259,7 @@ function createSim(){
   if(f.hp<f.max*.35&&d<70&&Math.random()<dt*.7){i.mx=-ux;i.my=-uy;f.buf='dash';f.bufT=.2}}
 
  sim.setChar=(i,k)=>{sim.chars[i]=(S[k]&&S[k].b)?k:DEF[i];if(sim.ph==='lobby')build(true)};
+ sim.resetCd=()=>{for(const f of sim.F){f.spCd=0;f.dashCd=0}};
  sim.heal=()=>{for(const f of sim.F)if(!f.off&&!f.ko)f.hp=f.max};
  sim.lobby=()=>{sim.ph='lobby';sim.msg='';applyAr();build(true)};
  sim.setArena=id=>{if(!ARENAS[id])return;if(sim.ph==='lobby'){sim.arena=id;sim.obs=ARENAS[id].obs}else sim.nextAr=id};
@@ -282,7 +284,7 @@ function createSim(){
   if(sim.ph==='count'){sim.pt-=dt;if(sim.pt<=0){sim.ph='fight';sim.ft=0}}
   else if(sim.ph==='fight'){sim.ft+=dt;sim.clock+=dt;check();if(sim.mode==='train')tRevive(dt);else hazards(dt);projs(dt)}
   else if(sim.ph==='end'){sim.pt-=dt;if(sim.pt<=0)round()}};
- sim.snapshot=()=>{const s={p:sim.ph,pt:r1(Math.max(0,sim.pt)),m:sim.msg,rd:sim.rd,pa:sim.paused?1:0,ai:sim.aiFill?1:0,dm:sim.dmgM,dv:sim.dev?1:0,tl:r1(Math.max(0,sim.rt-sim.ft)),tg:sim.target,ar:sim.arena,pj:sim.ph==='fight'?sim.pj.map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.vx),Math.round(p.vy),p.k]):0,hz:sim.hz.map(o=>[o.k==='zap'?0:1,Math.round(o.x),Math.round(o.y),o.r,Math.round(o.t*100)/100,o.T]),wd:sim.wn.s?[sim.wn.s,sim.wn.dx,sim.wn.dy]:0,rr:Math.round(sim.rr),md:sim.mode,st:sim.ph==='over'?sim.stats.map(x=>[Math.round(x.d),Math.round(x.t),x.h,x.s,x.k]):0,tm:sim.mode==='team'?sim.team:0,dz:sim.dummy,w:sim.wins,
+ sim.snapshot=()=>{const s={p:sim.ph,pt:r1(Math.max(0,sim.pt)),m:sim.msg,rd:sim.rd,pa:sim.paused?1:0,ai:sim.aiFill?1:0,dm:sim.dmgM,dv:sim.dev?1:0,tl:r1(Math.max(0,sim.rt-sim.ft)),tg:sim.target,ar:sim.arena,gd:sim.god,pj:sim.ph==='fight'?sim.pj.map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.vx),Math.round(p.vy),p.k]):0,hz:sim.hz.map(o=>[o.k==='zap'?0:1,Math.round(o.x),Math.round(o.y),o.r,Math.round(o.t*100)/100,o.T]),wd:sim.wn.s?[sim.wn.s,sim.wn.dx,sim.wn.dy]:0,rr:Math.round(sim.rr),md:sim.mode,st:sim.ph==='over'?sim.stats.map(x=>[Math.round(x.d),Math.round(x.t),x.h,x.s,x.k]):0,tm:sim.mode==='team'?sim.team:0,dz:sim.dummy,w:sim.wins,
   f:sim.F.map(f=>({k:f.k,n:nm(f.i),h:sim.human[f.i]?1:0,x:r1(f.x),y:r1(f.y),a:Math.round(f.face*100)/100,hp:Math.round(f.hp),mx:f.max,
    ko:f.ko?1:0,off:f.off?1:0,st:f.stun>0?1:0,sl:f.slow>0?1:0,iv:f.inv>0?1:0,sc:r1(f.spCd),aw:sim.away[f.i]?1:0,fl:f.fell?1:0,cc:f.ccT>0&&f.cc>1?f.cc:0,bf:f.buff>0?f.bf:0,sa:f.sa?f.sa.id:0,g:f.gT>=0?Math.round(f.gT*100)/100:-1,
    at:f.atk?{d:f.atk.d===f.s.H?'H':'L',t:Math.round(f.atk.t*1000)/1000,l:f.limb}:0})),e:sim.ev};

@@ -2,11 +2,18 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws'),{createSim}=require(fs.existsSync(path.join(__dirname,'public'))?'./public/sim.js':'./sim.js');
 const crypto=require('crypto');
 const PORT=process.env.PORT||3000,PW=process.env.ADMIN_PASSWORD||'',PUB=fs.existsSync(path.join(__dirname,'public'))?path.join(__dirname,'public'):__dirname;
-// Developer mode: only exists when DEV_KEY is set in the environment (Render > Environment). Unset = fully disabled.
-const DEV_KEY=process.env.DEV_KEY||'',DEVT=new Map(),TRY=new Map();
+// Developer mode: only exists when DEV_KEYS (or the older DEV_KEY) is set in the environment (Render > Environment). Nothing set = fully disabled.
+// DEV_KEYS="caleb:long-secret-1,sam:long-secret-2" gives each tester a name and a key of their own; delete a name to cut that person off.
+const DKEYS=new Map(),TRY=new Map();
+for(const pr of String(process.env.DEV_KEYS||'').split(',')){const i=pr.indexOf(':');if(i<1)continue;const n=pr.slice(0,i).trim().replace(/[^\w-]/g,'').slice(0,20),k=pr.slice(i+1).trim();if(n&&k.length>=8)DKEYS.set(n,k)}
+if((process.env.DEV_KEY||'').length>=8)DKEYS.set('dev',process.env.DEV_KEY);
+const DTTL=(+process.env.DEV_TTL_H||12)*36e5;
 const GRACE=+process.env.REJOIN_MS||60000; // how long a dropped player's seat is kept
 const sha=x=>crypto.createHash('sha256').update(String(x)).digest();
-const devOk=t=>{if(!DEV_KEY||!t)return false;const e=DEVT.get(String(t));if(!e)return false;if(e<Date.now()){DEVT.delete(String(t));return false}return true};
+// A sign-in token is signed with that tester's own key, so it survives server restarts and stops working the moment the key is removed or changed.
+const sig=(k,n,e)=>crypto.createHmac('sha256',k).update(n+'.'+e).digest('hex').slice(0,32);
+const mkTok=(n,k)=>{const e=Date.now()+DTTL;return n+'.'+e+'.'+sig(k,n,e)};
+const devOk=t=>{if(!DKEYS.size||!t)return '';const [n,e,s]=String(t).split('.');const k=DKEYS.get(n);if(!k||!e||!s||s.length!==32||!(+e>Date.now()))return '';return crypto.timingSafeEqual(Buffer.from(sig(k,n,e)),Buffer.from(s))?n:''};
 // Ownership hook: unlocks are stored on each phone today, so the server cannot verify them yet.
 // When accounts exist, check ownership here (dev sockets skip the check).
 const canUse=(ws,ch)=>true;
@@ -18,13 +25,13 @@ const server=http.createServer((req,res)=>{
  if(p==='/dev/verify'){
   const H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store'};
   if(req.method==='OPTIONS'){res.writeHead(204,H);return res.end()}
-  if(!DEV_KEY||req.method!=='POST'){res.writeHead(404,H);return res.end()}
+  if(!DKEYS.size||req.method!=='POST'){res.writeHead(404,H);return res.end()}
   const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'?'),now=Date.now();
   if(TRY.size>500)TRY.clear();
   let a=TRY.get(ip);if(!a||a.t<now){a={n:0,t:now+6e4};TRY.set(ip,a)}
   if(++a.n>5){res.writeHead(429,H);return res.end()}
   let b='';req.on('data',c=>{b+=c;if(b.length>200)req.destroy()});
-  req.on('end',()=>{if(crypto.timingSafeEqual(sha(b.trim()),sha(DEV_KEY))){const t=crypto.randomBytes(24).toString('hex');DEVT.set(t,now+72e5);res.writeHead(200,H);res.end(JSON.stringify({t}))}else{res.writeHead(401,H);res.end()}});
+  req.on('end',()=>{let who='';for(const [n,k] of DKEYS)if(crypto.timingSafeEqual(sha(b.trim()),sha(k)))who=who||n;if(who){console.log('[dev] '+who+' signed in');res.writeHead(200,H);res.end(JSON.stringify({t:mkTok(who,DKEYS.get(who)),n:who}))}else{res.writeHead(401,H);res.end()}});
   return}
  if(p==='/')p='/index.html';
  if(PUB===__dirname&&!/^\/(index\.html|sim\.js|config\.js|manifest\.json|icon-\d+\.png|music\.js|intro-\w+\.webp|[\w-]+\.(mp3|ogg|m4a))$/.test(p)){res.writeHead(404);return res.end('Not found')}
@@ -118,6 +125,8 @@ wss.on('connection',ws=>{
   if(m.t==='in'&&ws.slot>=0)r.sim.input(ws.slot,+m.x||0,+m.y||0,!!m.g);
   else if(m.t==='b'&&ws.slot>=0&&['light','heavy','dash','special'].includes(m.k))r.sim.press(ws.slot,m.k);
   else if(m.t==='dself'&&ws.dev&&ws.slot>=0)r.sim.setChar(ws.slot,String(m.ch||''));
+  else if(m.t==='dcd'&&ws.dev)r.sim.resetCd();
+  else if(m.t==='dgod'&&ws.dev&&ws.slot>=0)r.sim.god[ws.slot]^=1;
   else if(m.t==='bye'){ws.bye=true;leave(ws,false);ws.close()}
   else if(m.t==='cmd')command(ws,r,m)})});
 
