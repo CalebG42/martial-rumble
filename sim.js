@@ -98,6 +98,9 @@ for(const[k,n,st,b,hp,l,h,abk,t,c,hair,band,ln,hn]of ROSTER){
 // Meso and Xion keep their original kits. HP is double the original; Light/Heavy are randomised.
 for(const[k,st,hp,l,h]of[['meso','Ninjutsu',208,22,128],['xion','Regeneration',230,46,111]]){
  const c=S[k];c.style=st;c.hp=hp;c.L=Object.assign({},c.L,{dmg:l});c.H=Object.assign({},c.H,{dmg:h});c.dm=1}
+// Dragons: Daigo's low-level road fighters for Story mode (not selectable).
+for(const[k,hp,l,h]of[['dragon',150,10,25],['dragon2',300,20,45],['dragon3',450,30,60]]){
+ const B=S.box;S[k]=mod('box',{n:'Dragon',style:'Dragon grunt',t:'Daigo\u2019s fighter',c:'#b91c1c',hair:'#111',band:'#7f1d1d',hp,L:Object.assign({},B.L,{dmg:l,n:'Strike'}),H:Object.assign({},B.H,{dmg:h,n:'Heavy Strike'}),dm:1})}
 const DEF2=['alex','bob','mia','tom'];for(let i=0;i<4;i++)DEF[i]=DEF2[i];
 const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 const r1=v=>Math.round(v*10)/10;
@@ -302,7 +305,7 @@ function createSim(){
  sim.setMode=id=>{if(id!=='ffa'&&id!=='team'&&id!=='train')return;if(sim.ph==='lobby')sim.mode=id;else sim.nextMd=id};
  sim.start=()=>{if(active()<2)return false;applyAr();
   {const on=i=>inSet(i)&&(sim.human[i]||sim.away[i]||sim.aiFill||sim.dummy[i]);if(sim.mode==='team'&&!((on(0)||on(1))&&(on(2)||on(3))))return false;
-   const tr=sim.mode==='train';sim.target=tr?999:3;sim.maxRd=tr?999:7;sim.rt=tr?1e9:60;if(sim.duel){sim.target=2;sim.maxRd=3;sim.rt=sim.duel===2?90:60}sim.tw=[0,0];sim.stats=[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0}))}sim.wins=[0,0,0,0];sim.rd=0;round();return true};
+   const tr=sim.mode==='train';sim.target=tr?999:3;sim.maxRd=tr?999:7;sim.rt=tr?1e9:60;if(sim.duel){sim.target=2;sim.maxRd=3;sim.rt=sim.duel===2?90:60;if(sim.duel===3){sim.target=1;sim.rt=40}}sim.tw=[0,0];sim.stats=[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0}))}sim.wins=[0,0,0,0];sim.rd=0;round();return true};
  sim.input=(i,mx,my,g)=>{const f=sim.F[i];if(!f||!sim.human[i]||f.ko)return;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}f.in.mx=mx;f.in.my=my;f.in.guard=!!g};
  sim.press=(i,k)=>{const f=sim.F[i];if(!f||!sim.human[i]||sim.ph!=='fight'||f.ko)return;if(k==='special'&&!f.s.ab)return;f.buf=k;f.bufT=.25};
  sim.step=dt=>{
