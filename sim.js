@@ -64,6 +64,38 @@ S.meso=mod('nin',{n:'Meso',t:'Ninja: fast, evasive, deadly from behind'});
 S.abf=mod('rob',{n:'ABF-10',t:'Robot: heavy hits and plasma shots'});
 S.xion=mod('reg',{n:'Xion',t:'Healing factor, the fastest combos'});
 Object.assign(AB,{kyo:AB.ken,box:AB.bob,tai:AB.susie,mt:AB.tom,shl:AB.genzo,nin:AB.meso,rob:AB.abf,reg:AB.xion});for(const k in AB)S[k].ab=AB[k];
+
+// ---- ROSTER (stats are exact: HP, Light = light-attack damage, Heavy = heavy-attack damage).
+// [key, name, fighting style, move kit, HP, Light, Heavy, special, tagline, colour, hair, band, light move, heavy move]
+const ROSTER=[
+['alex','Alex Wit','Improvised Combat','box',300,15,30,'bob','Scrapper: fast and fragile','#f97316','#2a1b12','#fdba74','Scrap Jab','Pipe Swing'],
+['viktor','Viktor Vilkov','Combat Sambo','mt',375,25,60,'rugof','Sambo: throws and clinch','#dc2626','#2b2118','#fecaca','Sambo Strike','Sambo Clinch'],
+['mia','Mia Tahaa','Muay Thai','mt',525,45,50,'tom','Knees and elbows','#f59e0b','#2a1b12','#fde68a','Teep','Clinch Knees'],
+['dante','Dante Wyni','Taekwondo','kyo',750,65,80,'tom','Tall and tough, kicks','#38bdf8','#1b1b1b','#e0f2fe','Front Kick','Spinning Hook'],
+['mudiy','Mudiy Moriyama','Judo','tai',600,25,50,'susie','Parry and throw','#e5e7eb','#1b1b1b','#9ca3af','Grip Strike','Judo Throw'],
+['riku','Riku Hayashi','Kickboxing','kyo',375,85,100,'tanya','Glass cannon kicker','#ef4444','#1b1b1b','#fff','Low Kick','High Kick'],
+['marcus','Marcus Valez','Boxing','box',300,45,110,'bob','One big punch','#3b82f6','#3a2a1c','#dc2626','Jab','Haymaker'],
+['brendon','Brendon Yeleys','Freestyle Wrestling','mt',900,25,50,'rugof','Huge HP, takedowns','#84cc16','#4a3520','#d9f99d','Shove','Takedown'],
+['sussie','Sussie Oliveira','Brazilian Jiu-Jitsu','mt',700,35,70,'susie','Grappler','#a855f7','#1a1220','#e9d5ff','Strike','Guard Pull'],
+['tanya','Tanya Ziko','Kickboxing','kyo',650,65,70,'tanya','Quick, balanced kicker','#ec4899','#5b1d3b','#fff','Low Kick','Roundhouse'],
+['bob','Bob Kowalski','Boxing','box',350,65,70,'bob','Fast hands','#2563eb','#120d0a','#dc2626','Jab','Hook'],
+['tom','Tom Nkosi','Muay Thai','mt',600,45,110,'tom','Knees and elbows, heavy hitter','#d97706','#1c120a','#fde68a','Kick','Clinch Knees'],
+['guyou','Guyou Sanada','Samurai-inspired Kenjutsu','shl',850,65,150,'guyou','Blade master: slow, devastating','#a855f7','#2b1b3a','#e9d5ff','Quick Slash','Iai Cut'],
+['rugof','Rugof Petrov','Greco-Roman Wrestling (Heavy Clincher)','mt',650,55,120,'rugof','Heavy clincher','#14b8a6','#0f2b2a','#5eead4','Collar Tie','Suplex'],
+['ryuken','Ryuken Nern','Kyokushin Karate','kyo',900,75,100,'ken','Iron karate','#ef4444','#1b1b1b','#fff','Low Kick','Mawashi'],
+['raiken','Raiken Nern','Kyokushin Karate','kyo',900,65,120,'ken','Iron karate, harder heavy','#f87171','#1b1b1b','#fff','Low Kick','Mawashi'],
+['daigo','Daigo - The Emperor','MMA','shl',1000,55,410,'genzo','The Emperor: crushing heavy','#eab308','#101010','#fde047','Combo Strike','Emperor Strike'],
+// NPC boss (not selectable in the hero grid)
+['dking','Dragon King','??','shl',2000,65,610,'genzo','NPC boss','#b91c1c','#7f1d1d','#fca5a5','Claw','Dragon Fist']];
+const ROSTER_KEYS=ROSTER.filter(r=>r[0]!=='dking').map(r=>r[0]);
+for(const[k,n,st,b,hp,l,h,abk,t,c,hair,band,ln,hn]of ROSTER){
+ const B=S[b],ab=Object.assign({},AB[abk]),L=Object.assign({},B.L,{dmg:l,n:ln}),H=Object.assign({},B.H,{dmg:h,n:hn});
+ if(H.clinch){H.cd=h;H.dmg=0}
+ if(ab.dmg)ab.dmg=Math.round(h*(ab.id==='step'?.6:.8));
+ if(ab.id==='push'){ab.dmg=Math.round(h*.35);ab.heal=Math.round(hp*.01)}
+ S[k]=mod(b,{n,style:st,t,c,hair,band,hp,L,H,ab,dm:1});
+}
+const DEF2=['alex','bob','mia','tom'];for(let i=0;i<4;i++)DEF[i]=DEF2[i];
 const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 const r1=v=>Math.round(v*10)/10;
 
@@ -150,7 +182,7 @@ function createSim(){
   else if(id==='regen'){f.bf='regen';f.buff=ab.dur;f.slow=0;E({e:'p',x:f.x,y:f.y,c:'#4ade80',n:16})}
   else if(id==='salvo'){for(const o of[-.2,0,.2])spawnP(f,f.face+o,{k:1,dmg:12,sp:520,r:10,life:1.4,kb:260,stun:.3})}
   else if(id==='od'||id==='iron'||id==='aura'){f.bf=id;f.buff=ab.dur;E({e:'p',x:f.x,y:f.y,c:id==='od'?'#fb923c':id==='aura'?'#ffc107':'#fcd34d',n:14})}
-  else if(id==='push'){for(const e of sim.F)if(foe(f,e)&&!e.ko&&e.inv<=0&&Math.hypot(e.x-f.x,e.y-f.y)<125)strike(f,e,8,640,.5,1.8);f.hp=Math.min(f.max,f.hp+6);E({e:'p',x:f.x,y:f.y,c:'#6ee7b7',n:18})}
+  else if(id==='push'){for(const e of sim.F)if(foe(f,e)&&!e.ko&&e.inv<=0&&Math.hypot(e.x-f.x,e.y-f.y)<125)strike(f,e,ab.dmg||8,640,.5,1.8);f.hp=Math.min(f.max,f.hp+(ab.heal||6));E({e:'p',x:f.x,y:f.y,c:'#6ee7b7',n:18})}
   else if(id==='step'){if(!t||d>ab.r[1])return;f.x=t.x-Math.cos(t.face)*38;f.y=t.y-Math.sin(t.face)*38;solve(f);solve(f);f.face=Math.atan2(t.y-f.y,t.x-f.x);f.inv=.25;E({e:'p',x:f.x,y:f.y,c:f.s.c,n:12});strike(f,t,ab.dmg*(f.s.dm||1),ab.kb,ab.stun,0)}
   else if(id==='slam')f.sa={id,t:0};
   E({e:'sx',k:'sp_'+id});sim.stats[f.i].s++;f.spCd=ab.cd*(sim.fastCd?.2:1);f.gT=-1;f.buf=null;E({e:'t',x:f.x,y:f.y-34,s:ab.n,c:f.s.c})}
@@ -194,7 +226,7 @@ function createSim(){
    else if(w.s===2){for(const f of sim.F)if(!f.ko&&!f.off){f.vx+=w.dx*560*dt;f.vy+=w.dy*560*dt}if(w.t<=0){w.s=0;w.t=8+Math.random()*3}}}
   for(const o of sim.hz){o.t-=dt;if(o.t<=0&&!o.done){o.done=true;
    for(const f of sim.F){if(f.ko||f.off||f.inv>0)continue;const dx=f.x-o.x,dy=f.y-o.y,d=Math.hypot(dx,dy);if(d>=o.r)continue;
-    if(o.k==='zap')envHit(f,14,.45,0,0);else{const n=d>1?1/d:0;envHit(f,5,.25,(n?dx*n:1)*640,(n?dy*n:0)*640)}}
+    if(o.k==='zap')envHit(f,80,.45,0,0);else{const n=d>1?1/d:0;envHit(f,30,.25,(n?dx*n:1)*640,(n?dy*n:0)*640)}}
    E({e:'sx',k:o.k==='zap'?'zap':'vent'})}}
   sim.hz=sim.hz.filter(o=>o.t>-.35)}
  function aiChain(f,dt){if(f.buf||f.stun>0||!f.atk||!f.atk.ld)return;if(f.cT>0&&Math.random()<dt*7){const r=Math.random();f.buf=f.cs>=1&&r<.35?'heavy':(f.spCd<=0&&f.s.ab&&r<.2?'special':'light');f.bufT=.3}}
@@ -220,7 +252,7 @@ function createSim(){
   if(f.clinch){const c=f.clinch,v=c.v;
    if(v.ko||f.stun>0)f.clinch=null;
    else{c.t+=dt;v.stun=Math.max(v.stun,.2);v.atk=null;v.x=f.x+Math.cos(f.face)*30;v.y=f.y+Math.sin(f.face)*30;v.vx=v.vy=0;
-    if(c.t>=(c.n+1)*.26){if(c.n<3){c.n++;hurt(f,v,7,0,.2,0);E({e:'t',x:v.x,y:v.y-34,s:'Knee',c:'#f59e0b'})}else{hurt(f,v,9,460,.5,0);f.clinch=null;f.lock=.3}}}}
+    if(c.t>=(c.n+1)*.26){if(c.n<3){c.n++;hurt(f,v,f.s.H.cd?f.s.H.cd*.2:7,0,.2,0);E({e:'t',x:v.x,y:v.y-34,s:'Knee',c:'#f59e0b'})}else{hurt(f,v,f.s.H.cd?f.s.H.cd*.4:9,460,.5,0);f.clinch=null;f.lock=.3}}}}
   let want=f.face;if(t)want=Math.atan2(t.y-f.y,t.x-f.x);else if(Math.hypot(I.mx,I.my)>.2)want=Math.atan2(I.my,I.mx);
   if(!f.atk||f.atk.t<f.atk.d.w){const m=14*dt;f.face+=Math.max(-m,Math.min(m,ad(want,f.face)))}
   // cancels: once an attack has landed you may cut its recovery short into a dash, a special or (from a light) a heavy
@@ -292,6 +324,6 @@ function createSim(){
  sim.lobby();
  return sim}
 
-const API={S,ORDER,R,createSim,ARENAS};
+const API={S,ORDER,R,createSim,ARENAS,ROSTER_KEYS};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else window.Rumble=API;
 })();

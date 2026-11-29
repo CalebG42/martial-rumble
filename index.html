@@ -225,23 +225,24 @@ const PW={kyo:.95,box:.6,tai:.45,mt:.75,shl:1,nin:.5,rob:.8,reg:.4},TG={kyo:'Hea
 const LOOK={ken:{skin:'#f2c9a0',hair:'#17130f',st:'spiky',hb:1},bob:{skin:'#a9714b',hair:'#120d0a',st:'short'},susie:{skin:'#f6d6b8',hair:'#1a1220',st:'pony'},tom:{skin:'#d9a066',hair:'#1c120a',st:'short',hb:1},guyou:{skin:'#ebc7a0',hair:'#2b1b3a',st:'topknot',sam:1},tanya:{skin:'#f3d2b3',hair:'#6b2142',st:'buns'},rugof:{skin:'#c88f65',hair:'#0f2b2a',st:'mohawk'}};
 LOOK.genzo={skin:'#efd6bb',hair:'#efefef',st:'crown',sz:1.12};
 LOOK.meso={skin:'#e8c8a0',hair:'#101018',st:'hood'};LOOK.abf={skin:'#9aa5b1',hair:'#4b5563',st:'robot',sz:1.08};LOOK.xion={skin:'#e9c9a3',hair:'#16a34a',st:'spiky',hb:1};
+LOOK.alex={skin:'#f2c9a0',hair:'#2a1b12',st:'spiky'};LOOK.viktor={skin:'#e8c8a0',hair:'#2b2118',st:'short',sz:1.06};LOOK.mia={skin:'#c88f65',hair:'#2a1b12',st:'pony',hb:1};LOOK.dante={skin:'#d9a066',hair:'#1b1b1b',st:'short',sz:1.08};LOOK.mudiy={skin:'#efd6bb',hair:'#1b1b1b',st:'topknot'};LOOK.riku={skin:'#f2c9a0',hair:'#1b1b1b',st:'spiky',hb:1};LOOK.marcus={skin:'#8d5a3b',hair:'#120d0a',st:'short'};LOOK.brendon={skin:'#e8c8a0',hair:'#4a3520',st:'short',sz:1.12};LOOK.sussie={skin:'#a9714b',hair:'#1a1220',st:'pony'};LOOK.bob={skin:'#a9714b',hair:'#120d0a',st:'short'};LOOK.tom={skin:'#8d5a3b',hair:'#1c120a',st:'short',hb:1};LOOK.ryuken={skin:'#f2c9a0',hair:'#1b1b1b',st:'spiky',hb:1,sz:1.06};LOOK.raiken={skin:'#f2c9a0',hair:'#3b1b1b',st:'spiky',hb:1,sz:1.06};LOOK.daigo={skin:'#efd6bb',hair:'#101010',st:'crown',sz:1.12};LOOK.dking={skin:'#c9a77c',hair:'#7f1d1d',st:'crown',sz:1.25};
 Object.assign(LOOK,{kyo:LOOK.ken,box:LOOK.bob,tai:LOOK.susie,mt:LOOK.tom,shl:LOOK.genzo,nin:LOOK.meso,rob:LOOK.abf,reg:LOOK.xion});for(const k in LOOK)Object.assign(S[k],LOOK[k]);
 const SS=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch{}};
 const dtOk=t=>!!t&&+(String(t).split('.')[1]||0)>Date.now();
 let DT=dtOk(LS('rdt'))?LS('rdt'):'',DEV=!!DT,dk=DEV?(SS('rdk')||''):'',DNAME=DEV?(LS('rdn')||''):'';
 const cur=()=>DEV&&dk&&S[dk]?dk:ck;
 pick=0;$('nm').value=LS('rmn')||'';
-const SOON=['Beta Z'],CHARS=['ken','bob','susie','tom','guyou','tanya','rugof','genzo','meso','abf','xion'],COST={tom:150,guyou:300,tanya:300,rugof:400,genzo:900,meso:500,xion:600,abf:700};
+const SOON=['Beta Z'],CHARS=['alex','bob','mia','tom','marcus','dante','mudiy','viktor','tanya','riku','sussie','brendon','rugof','ryuken','raiken','guyou','daigo'],COST={tom:150,marcus:150,dante:300,mudiy:300,viktor:300,tanya:300,riku:400,sussie:400,brendon:400,rugof:400,ryuken:600,raiken:700,guyou:900,daigo:1500};
 const jp=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch{return null}},nn=x=>Number.isFinite(x)&&x>=0?x:0;
-function loadPrg(){const d={xp:0,coins:0,un:['ken','bob','susie']};let j=jp(LS('rmpr'));
+function loadPrg(){const d={xp:0,coins:0,un:['alex','bob','mia']};let j=jp(LS('rmpr'));
  if(!j){const raw=LS('rmpr');if(raw&&!LS('rmpr_bad'))LS('rmpr_bad',raw);j=jp(LS('rmpr_b'))}
  const p=Object.assign({},d,j||{});p.xp=nn(+p.xp);p.coins=nn(+p.coins);
  p.un=[...new Set(d.un.concat((Array.isArray(p.un)?p.un:[]).filter(k=>CHARS.includes(k))))];return p}
-let PRG=loadPrg(),ck=LS('rmk')||'ken';
-if(!PRG.un.includes(ck))ck='ken';
+let PRG=loadPrg(),ck=LS('rmk')||'alex';
+if(!PRG.un.includes(ck))ck='alex';
 function savePrg(){const cur=LS('rmpr');if(cur&&jp(cur))LS('rmpr_b',cur);LS('rmpr',JSON.stringify(PRG))}
 function cards(){const bar=w=>`<i><u style="width:${Math.min(100,w)}%"></u></i>`;
- $('grid').innerHTML=CHARS.map(k=>{const t=S[k],lk0=!PRG.un.includes(k),lk=lk0&&!DEV;return `<button class="card${k===cur()?' sel':''}${lk?' lk':''}" data-c="${k}" style="--c:${t.c}"><img src="${portrait(k)}"><b>${t.n}</b><span>${lk?COST[k]+' coins':(lk0?'DEV TEST':t.t)}</span>${t.ab?'<span class="ab">'+t.ab.n+' ('+t.ab.cd+'s)</span>':''}${bar(t.hp/1.5)}${bar(t.sp/1.95)}${bar(PW[t.b]*(t.dm||1)*100)}</button>`}).join('')+SOON.map(n=>`<div class="card lk" style="--c:#666"><b>${n}</b><span>Coming soon</span></div>`).join('');
+ $('grid').innerHTML=CHARS.map(k=>{const t=S[k],lk0=!PRG.un.includes(k),lk=lk0&&!DEV;return `<button class="card${k===cur()?' sel':''}${lk?' lk':''}" data-c="${k}" style="--c:${t.c}"><img src="${portrait(k)}"><b>${t.n}</b><span>${lk?COST[k]+' coins':(lk0?'DEV TEST':t.style)}</span><span class="ab">HP ${t.hp} · Light ${t.L.dmg} · Heavy ${t.H.cd||t.H.dmg}</span>${t.ab?'<span class="ab">'+t.ab.n+' ('+t.ab.cd+'s)</span>':''}${bar(t.hp/10)}${bar(t.sp/1.95)}${bar((t.H.cd||t.H.dmg)/4.1)}</button>`}).join('')+SOON.map(n=>`<div class="card lk" style="--c:#666"><b>${n}</b><span>Coming soon</span></div>`).join('');
  $('grid').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;buzz(6);
   if(DEV){dk=k;SS('rdk',k)}
   else if(PRG.un.includes(k)){ck=k;LS('rmk',k)}
@@ -878,7 +879,7 @@ $('dvv').onclick=async()=>{const k=$('dkey').value;if(!k)return;$('dst').textCon
  catch{$('dst').textContent='Could not reach the server'}};
 document.querySelectorAll('.dvx').forEach(b=>b.onclick=()=>{devOff();$('dst').textContent='Developer mode is OFF'});
 $('dvt').onclick=()=>$('dvg').classList.toggle('h');
-const HL=['ken','bob','susie','tom','guyou','tanya','rugof','genzo','meso','abf','xion'],nxt=k=>HL[(HL.indexOf(k)+1)%HL.length];
+const HL=CHARS.concat(['dking']),nxt=k=>HL[(HL.indexOf(k)+1)%HL.length];
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const a=b.dataset.d,off=mode==='off';if(!DEV||!snap)return;
  if(a==='x')return $('dvg').classList.add('h');
  if(a==='cd'){if(off)sim.resetCd();else send({t:'dcd'});toast('Cooldowns reset');return}

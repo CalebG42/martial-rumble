@@ -30,7 +30,7 @@
 Best way to test one hero: **Modes -> Training** (dummy, damage readout, fast cooldowns, no hazards).
 Best way to test online: one partner hosts a room, others join; the host can change the arena and mode.
 
-## 4. What to check for EVERY hero (11 heroes)
+## 4. What to check for EVERY hero (17 heroes + the Dragon King boss, select it with the Dev hero buttons)
 - Movement feels right, speed matches the card; guard blocks; dash dodges.
 - Light chain: names, speed, the finisher knocks back; combo counter and cap at 8.
 - Heavy attack: wind-up, damage, can be dodged/interrupted.
