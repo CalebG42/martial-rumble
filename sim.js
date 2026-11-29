@@ -95,6 +95,9 @@ for(const[k,n,st,b,hp,l,h,abk,t,c,hair,band,ln,hn]of ROSTER){
  if(ab.id==='push'){ab.dmg=Math.round(h*.35);ab.heal=Math.round(hp*.01)}
  S[k]=mod(b,{n,style:st,t,c,hair,band,hp,L,H,ab,dm:1});
 }
+// Meso and Xion keep their original kits. HP is double the original; Light/Heavy are randomised.
+for(const[k,st,hp,l,h]of[['meso','Ninjutsu',208,22,128],['xion','Regeneration',230,46,111]]){
+ const c=S[k];c.style=st;c.hp=hp;c.L=Object.assign({},c.L,{dmg:l});c.H=Object.assign({},c.H,{dmg:h});c.dm=1}
 const DEF2=['alex','bob','mia','tom'];for(let i=0;i<4;i++)DEF[i]=DEF2[i];
 const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
 const r1=v=>Math.round(v*10)/10;
@@ -108,8 +111,9 @@ function createSim(){
  function mk(i,k){const s=S[k],a=i*TAU/4+TAU/8;
   return{i,k,s,x:Math.cos(a)*170,y:Math.sin(a)*170,vx:0,vy:0,dx:0,dy:0,face:a+Math.PI,hp:s.hp,max:s.hp,stun:0,slow:0,inv:0,dashT:0,dashCd:0,lock:0,atk:null,gT:-1,combo:0,comboT:0,cs:0,cT:0,cc:0,ccT:0,fell:0,lh:null,clinch:null,ko:false,off:false,buf:null,bufT:0,limb:1,spCd:3,buff:0,bf:0,sa:null,in:{mx:0,my:0,guard:false},
   ai:{t:.8+Math.random(),sw:0,sd:1,gu:0,sk:.3+Math.random()*.4,ag:.7+Math.random()*.5}}}
- function build(all){sim.F=ORDER.map((_,i)=>{const f=mk(i,sim.chars[i]);if(!all&&!sim.human[i]&&!sim.away[i]&&!sim.aiFill&&!sim.dummy[i])f.off=f.ko=true;return f})}
- const active=()=>ORDER.filter((k,i)=>sim.human[i]||sim.away[i]||sim.aiFill||sim.dummy[i]).length;
+ function build(all){sim.F=ORDER.map((_,i)=>{const f=mk(i,sim.chars[i]);if(!inSet(i)||(!all&&!sim.human[i]&&!sim.away[i]&&!sim.aiFill&&!sim.dummy[i]))f.off=f.ko=true;return f})}
+ const inSet=i=>!sim.only||sim.only.indexOf(i)>=0;
+ const active=()=>ORDER.filter((k,i)=>inSet(i)&&(sim.human[i]||sim.away[i]||sim.aiFill||sim.dummy[i])).length;
  function round(){if(active()<2){sim.lobby();return}sim.rd++;sim.ft=0;resetHz();build(false);sim.ph='count';sim.pt=3;sim.msg=''}
  function check(){if(sim.ph!=='fight'||sim.mode==='train')return;const al=sim.F.filter(f=>!f.off&&!f.ko);
   if(sim.mode==='team'){const alive=t=>al.filter(f=>sim.team[f.i]===t);
@@ -297,8 +301,8 @@ function createSim(){
  sim.setArena=id=>{if(!ARENAS[id])return;if(sim.ph==='lobby'){sim.arena=id;sim.obs=ARENAS[id].obs}else sim.nextAr=id};
  sim.setMode=id=>{if(id!=='ffa'&&id!=='team'&&id!=='train')return;if(sim.ph==='lobby')sim.mode=id;else sim.nextMd=id};
  sim.start=()=>{if(active()<2)return false;applyAr();
-  {const on=i=>sim.human[i]||sim.away[i]||sim.aiFill||sim.dummy[i];if(sim.mode==='team'&&!((on(0)||on(1))&&(on(2)||on(3))))return false;
-   const tr=sim.mode==='train';sim.target=tr?999:3;sim.maxRd=tr?999:7;sim.rt=tr?1e9:60;sim.tw=[0,0];sim.stats=[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0}))}sim.wins=[0,0,0,0];sim.rd=0;round();return true};
+  {const on=i=>inSet(i)&&(sim.human[i]||sim.away[i]||sim.aiFill||sim.dummy[i]);if(sim.mode==='team'&&!((on(0)||on(1))&&(on(2)||on(3))))return false;
+   const tr=sim.mode==='train';sim.target=tr?999:3;sim.maxRd=tr?999:7;sim.rt=tr?1e9:60;if(sim.duel){sim.target=2;sim.maxRd=3;sim.rt=sim.duel===2?90:60}sim.tw=[0,0];sim.stats=[0,1,2,3].map(()=>({d:0,t:0,h:0,s:0,k:0}))}sim.wins=[0,0,0,0];sim.rd=0;round();return true};
  sim.input=(i,mx,my,g)=>{const f=sim.F[i];if(!f||!sim.human[i]||f.ko)return;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}f.in.mx=mx;f.in.my=my;f.in.guard=!!g};
  sim.press=(i,k)=>{const f=sim.F[i];if(!f||!sim.human[i]||sim.ph!=='fight'||f.ko)return;if(k==='special'&&!f.s.ab)return;f.buf=k;f.bufT=.25};
  sim.step=dt=>{
@@ -324,6 +328,6 @@ function createSim(){
  sim.lobby();
  return sim}
 
-const API={S,ORDER,R,createSim,ARENAS,ROSTER_KEYS};
+const API={S,ORDER,R,createSim,ARENAS,ROSTER_KEYS:ROSTER_KEYS.concat(['meso','xion'])};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else window.Rumble=API;
 })();

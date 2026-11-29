@@ -183,7 +183,7 @@ h1{font-size:34px}h2{font-size:22px}
  <div id="iGate"><div class="gk">&#38360;&#25216;</div><div class="gm">MARTIAL RUMBLE</div><div class="gb"><u id="iBar"></u></div><div class="gt" id="iTxt">LOADING</div></div></div>
 <div id="rot"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ffd84d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div>Rotate your phone<br>to play</div></div>
 <div id="home" class="ov"><h1>Martial RUMBLE</h1><canvas id="hero" width="300" height="260"></canvas><p class="sub">Overhead fighting with many styles.</p>
- <div class="nav"><button class="ghost go big h" id="rjb"></button><button class="ghost go big" id="qp">Quick Play</button><button class="ghost big" data-go="menu">Modes</button><button class="ghost big" data-go="chr">Characters</button><button class="ghost big" data-go="prof">Profile</button><button class="ghost big" data-go="opt">Options</button><button class="ghost big" data-go="ctls">Controls</button><button class="ghost big" data-go="sup">Support</button><button class="ghost big" data-go="abt">About Us</button></div></div>
+ <div class="nav"><button class="ghost go big h" id="rjb"></button><button class="ghost go big" id="qp">Quick Play</button><button class="ghost go big" id="arc">Arcade</button><button class="ghost big" data-go="menu">Modes</button><button class="ghost big" data-go="chr">Characters</button><button class="ghost big" data-go="prof">Profile</button><button class="ghost big" data-go="opt">Options</button><button class="ghost big" data-go="ctls">Controls</button><button class="ghost big" data-go="sup">Support</button><button class="ghost big" data-go="abt">About Us</button></div></div>
 <div id="opt" class="ov h"><h2>Options</h2><div class="pan" id="optb"></div><p class="sub">Accounts arrive with ranked mode.</p><button class="ghost introRe">Watch intro again</button><button class="ghost" data-go="home">Back</button></div>
 <div id="ctls" class="ov h"><h2>Controls</h2><div class="pan" id="ctlb"></div>
  <div class="pan t"><span><b>Left thumb:</b> move.</span><span><b>Strike:</b> quick hit.</span><span><b>Heavy:</b> slow and strong.</span><span><b>Guard:</b> hold to block.</span><span><b>Dash:</b> quick dodge, brief safe moment.</span><span><b>Keyboard:</b> WASD, J, K, L, Space.</span></div><button class="ghost" data-go="home">Back</button></div>
@@ -232,7 +232,7 @@ const dtOk=t=>!!t&&+(String(t).split('.')[1]||0)>Date.now();
 let DT=dtOk(LS('rdt'))?LS('rdt'):'',DEV=!!DT,dk=DEV?(SS('rdk')||''):'',DNAME=DEV?(LS('rdn')||''):'';
 const cur=()=>DEV&&dk&&S[dk]?dk:ck;
 pick=0;$('nm').value=LS('rmn')||'';
-const SOON=['Beta Z'],CHARS=['alex','bob','mia','tom','marcus','dante','mudiy','viktor','tanya','riku','sussie','brendon','rugof','ryuken','raiken','guyou','daigo'],COST={tom:150,marcus:150,dante:300,mudiy:300,viktor:300,tanya:300,riku:400,sussie:400,brendon:400,rugof:400,ryuken:600,raiken:700,guyou:900,daigo:1500};
+const SOON=['Beta Z'],CHARS=['alex','bob','mia','tom','marcus','dante','mudiy','viktor','tanya','riku','sussie','brendon','rugof','ryuken','raiken','guyou','daigo','meso','xion'],COST={meso:500,xion:600,tom:150,marcus:150,dante:300,mudiy:300,viktor:300,tanya:300,riku:400,sussie:400,brendon:400,rugof:400,ryuken:600,raiken:700,guyou:900,daigo:1500};
 const jp=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch{return null}},nn=x=>Number.isFinite(x)&&x>=0?x:0;
 function loadPrg(){const d={xp:0,coins:0,un:['alex','bob','mia']};let j=jp(LS('rmpr'));
  if(!j){const raw=LS('rmpr');if(raw&&!LS('rmpr_bad'))LS('rmpr_bad',raw);j=jp(LS('rmpr_b'))}
@@ -255,10 +255,17 @@ function reward(w,match){if(DEV||(snap&&snap.md==='train'))return;const x=match?
 cards();
 /* ---- state flow ---- */
 function enter(){LS('rmn',nm());LS('rmp',pick);document.querySelectorAll('.ov').forEach(o=>o.classList.add('h'));ctl.classList.toggle('h',me<0);$('quit').classList.remove('h');$('snd').classList.remove('h');$('mbtn').classList.toggle('h',!master);$('dvt').classList.toggle('h',!DEV);if(!master)$('mp').classList.add('h')}
-function leave(){clearTimeout(rjT);lost(false);RJ=null;LS('rrj','');if(ws){try{if(ws.readyState===1)ws.send('{"t":"bye"}')}catch{}ws.onclose=null;ws.close()}ws=null;sim=null;mode='menu';snap=null;V=[];FX=[];TX=[];banner=null;master=false;me=-1;
+function leave(){ARC.on=false;clearTimeout(rjT);lost(false);RJ=null;LS('rrj','');if(ws){try{if(ws.readyState===1)ws.send('{"t":"bye"}')}catch{}ws.onclose=null;ws.close()}ws=null;sim=null;mode='menu';snap=null;V=[];FX=[];TX=[];banner=null;master=false;me=-1;
  show('home');for(const i of['quit','snd','mbtn','mp','lob','dvt','dvg','res','trp'])$('#'.slice(1)+i).classList.add('h');ctl.classList.add('h')}
 $('quit').onclick=leave;$('mbtn').onclick=()=>$('mp').classList.toggle('h');
-$('pr').onclick=()=>{sim=createSim();me=pick;sim.setArena(arena);sim.setMode(gmode);if(gmode==='train'){sim.dummy[1]=1;sim.aiFill=false;noteTrain()}sim.setChar(me,cur());sim.dev=DEV;sim.human[me]=1;sim.names[me]=nm()||'YOU';sim.start();mode='off';master=false;code='';enter()};
+/* ---- Arcade: 1v1 ladder, ends with the Dragon King ---- */
+const ARC={on:false,l:[],i:0,won:false},ARC_N=5;
+function arcStart(){const me0=cur(),str=k=>S[k].hp+(S[k].L.dmg+(S[k].H.cd||S[k].H.dmg))*5;
+ const o=CHARS.filter(k=>k!==me0).sort(()=>Math.random()-.5).slice(0,ARC_N).sort((a,b)=>str(a)-str(b));
+ ARC.l=o.concat(['dking']);ARC.i=0;ARC.on=true;ARC.won=false;arcFight()}
+function arcFight(){const k=ARC.l[ARC.i];sim=createSim();me=0;sim.only=[0,1];sim.duel=ARC.i===ARC.l.length-1?2:1;sim.setArena(arena);sim.setMode('ffa');sim.setChar(0,cur());sim.setChar(1,k);sim.dev=DEV;sim.human[0]=1;sim.names[0]=nm()||'YOU';sim.start();mode='off';master=false;code='';enter();toast((sim.duel===2?'FINAL BOSS: ':'Arcade '+(ARC.i+1)+'/'+ARC.l.length+': ')+S[k].n)}
+$('arc').onclick=()=>{buzz(6);arcStart()};
+$('pr').onclick=()=>{ARC.on=false;sim=createSim();me=pick;sim.setArena(arena);sim.setMode(gmode);if(gmode==='train'){sim.dummy[1]=1;sim.aiFill=false;noteTrain()}sim.setChar(me,cur());sim.dev=DEV;sim.human[me]=1;sim.names[me]=nm()||'YOU';sim.start();mode='off';master=false;code='';enter()};
 function send(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function connect(first){
  if(ws)return;
@@ -380,7 +387,7 @@ setInterval(gmTick,100);
 function ingest(s){const pv=snap;snap=s;if(pv&&pv.p==='fight'&&s.p==='end')sfx('round');
  if(pv&&me>=0&&s.f[me]&&!s.f[me].off){
   if(pv.p==='fight'&&s.p==='end')reward(s.w[me]>pv.w[me],false);
-  else if(pv.p!=='over'&&pv.p!=='lobby'&&s.p==='over'){reward(outcome(s).win,true);recordMatch(s)}}
+  else if(pv.p!=='over'&&pv.p!=='lobby'&&s.p==='over'){reward(outcome(s).win,true);recordMatch(s);if(ARC.on&&!DEV&&outcome(s).win&&ARC.i>=ARC.l.length-1){PRG.xp+=200;PRG.coins+=200;savePrg();toast('Arcade cleared! +200 XP, +200 coins');cards()}}}
  resUI();trUI();
  for(const e of s.e){
   if(e.e==='p'){const n=e.n||8;for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(e.sp||200)*(.3+Math.random());FX.push({t:'p',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.35,L:.35,c:e.c})}
@@ -859,13 +866,13 @@ if(introMode==='always'||(introMode==='first'&&LS('rmi')!=='1'))startIntro(false
 /* ---- match results screen ---- */
 let resKey='',resSnd=false;
 function resUI(){const o=!!snap&&snap.p==='over';$('res').classList.toggle('h',!o);if(!o){resKey='';resSnd=false;return}
- const key=snap.w.join()+snap.m+master;if(key===resKey)return;resKey=key;
+ const key=snap.w.join()+snap.m+master+ARC.on+ARC.i;if(key===resKey)return;resKey=key;
  const oc=outcome(snap);
- $('rt').textContent=oc.ch<0?'Draw':oc.win?'Victory!':me>=0?'Defeat':'Match over';
+ const last=ARC.on&&ARC.i>=ARC.l.length-1;$('rt').textContent=ARC.on&&oc.win&&last?'ARCADE CLEARED!':oc.ch<0?'Draw':oc.win?'Victory!':me>=0?'Defeat':'Match over';
  $('rm').textContent=snap.m;{const q=me>=0&&snap.st&&snap.st[me];$('rst').textContent=q?'Your match: dealt '+q[0]+' damage \u00b7 took '+q[1]+' \u00b7 '+q[2]+' hits \u00b7 '+q[3]+' specials \u00b7 '+q[4]+' KOs':''}if(!resSnd){resSnd=true;sfx(oc.ch<0?'draw':oc.win?'win':'lose')}
  $('rb').innerHTML=snap.f.map((f,i)=>({f,i})).filter(o=>!o.f.off).sort((a,b)=>snap.w[b.i]-snap.w[a.i]).map(o=>'<div class="st"><span style="color:'+S[o.f.k].c+'">'+(snap.tm?'<i>'+(snap.tm[o.i]?'Red':'Blue')+'</i> ':'')+'<b>'+o.f.n+'</b> '+S[o.f.k].n+(o.i===me?' (you)':'')+'</span><b>'+snap.w[o.i]+' / '+(snap.tg||3)+'</b></div>').join('');
- const host=mode==='off'||master;$('rr').classList.toggle('h',!host);$('rw').classList.toggle('h',host)}
-$('rr').onclick=()=>{if(mode==='off')sim.start();else cmd('start')};
+ const host=mode==='off'||master;if(ARC.on)$('rr').textContent=oc.win?(last?'Play again':'Next fight'):'Retry fight';else $('rr').textContent='Rematch';$('rr').classList.toggle('h',!host);$('rw').classList.toggle('h',host)}
+$('rr').onclick=()=>{if(ARC.on){const w=outcome(snap).win;if(w&&ARC.i>=ARC.l.length-1)arcStart();else{if(w)ARC.i++;arcFight()}return}if(mode==='off')sim.start();else cmd('start')};
 $('rl').onclick=()=>leave();
 /* ---- developer hero test mode (server needs DEV_KEY) ---- */
 function devUI(){$('dvb').classList.toggle('h',!DEV);$('dvbadge').classList.toggle('h',!DEV);$('dvbadge').textContent='DEV'+(DNAME?' \u00b7 '+DNAME:'');$('dvt').classList.toggle('h',!DEV||mode==='menu');if(!DEV)$('dvg').classList.add('h');cards()}
